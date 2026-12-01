@@ -12,7 +12,7 @@ With Python 3 installed, open a terminal in the folder containing `main.py` and 
 python main.py
 ```
 
-The script prints two aligned sequences and a score for each case, with the actual and expected values side by side.
+The script prints the actual and expected alignments side by side and checks the score for each case.
 
 ## How the alignment works
 

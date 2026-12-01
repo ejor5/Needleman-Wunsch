@@ -5,11 +5,10 @@ def build_matrix(String1, String2, match, mismatch, gap):
     
 
     
-    # Fill both matrixes with values
     for i in range(rows):
         for j in range(cols):
 
-            # Set the first row numbers
+            # One sequence is empty along these edges, so every base needs a gap.
             if (j == 0):
                 matrix[i][j] = i*gap
                 traceback[i][j] = "UP"
@@ -18,33 +17,22 @@ def build_matrix(String1, String2, match, mismatch, gap):
                 traceback[i][j] = "LEFT"
             else:
 
-                # Check if the letters are equal
                 if String1[i-1] == String2[j-1]:
                     match_int = match
                 else:
                     match_int = mismatch
 
 
-                # Cell (i,j) = the largest of these three: (matrix(i, j-1) + gap), (matrix(i-1,j) + gap), (matrix(i-1,j-1) + match_int)
+                # Save the best score and the direction it came from.
                 matrix[i][j], traceback[i][j] = max((matrix[i][j-1] + gap, "LEFT"), 
                                                     (matrix[i-1][j] + gap, "UP"), 
                                                     (matrix[i-1][j-1] + match_int, "DIAG"), 
                                                     key=lambda x: x[0])
 
-    # Print them both out
-    # for row in matrix:
-    #     print(*row, sep="\t")
-    # print("\n\n")
-    # for row in traceback:
-    #         print(*row, sep="\t")
-
-
-
-    # Begin traceback
-
     aligned1 = ""
     aligned2 = ""
     
+    # Start at the bottom right and build the alignments backward.
     i = rows - 1
     j = cols - 1
     while (i > 0 or j > 0):
@@ -65,16 +53,17 @@ def build_matrix(String1, String2, match, mismatch, gap):
             aligned2 = aligned2 + String2[j-1]
             j -= 1
     
+    # Reverse both alignments so they read in the original order.
     return aligned1[::-1], aligned2[::-1], matrix[-1][-1]
 
 
 def test(s1, s2, expected1, expected2, expected_score):
     a1, a2, score = build_matrix(s1, s2, 1, -1, -2)
+    assert score == expected_score, f"Expected score {expected_score}, got {score}"
 
     print("Actual      Expected")
     print(f"{a1:<12}{expected1}")
     print(f"{a2:<12}{expected2}")
-    print(f"{score:<12}{expected_score}")
     print("--------------------")
 
 
