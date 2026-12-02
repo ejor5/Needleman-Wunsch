@@ -1,48 +1,44 @@
 # K13 Sequence Alignment
 
-SJSU CS/BIOL 123A final project
-
-My partner, Kris Chaudhary, researched variation in the K13 gene and partial artemisinin resistance in *Plasmodium falciparum*, the parasite that causes malaria. I implemented the Needleman–Wunsch algorithm from scratch in Python to compare DNA sequences from end to end. We used it to examine a published K13 codon change from Kenya.
+For our SJSU CS/BIOL 123A final project, my partner Kris Chaudhary studied how variation in the K13 gene relates to partial artemisinin resistance in *Plasmodium falciparum*, the parasite that causes malaria. I implemented the Needleman–Wunsch algorithm from scratch in Python to align two DNA sequences from end to end.
 
 ## How to run
 
-With Python 3 installed, open a terminal in the folder containing `main.py` and run the command below. The script uses built-in Python features and includes all the input sequences.
+From the folder containing `main.py`, run the following command with Python 3. The script includes all input sequences and uses no external packages.
 
 ```sh
 python main.py
 ```
 
-The script prints the actual and expected alignments side by side and checks the score for each case.
+The script displays the actual and expected alignments side by side and checks each score against the expected value.
 
 ## How the alignment works
 
-1. **Dynamic programming.** Each cell in the score matrix stores the best score for aligning the first `i` characters of the first sequence with the first `j` characters of the second. The algorithm reuses those smaller answers to build up to the full alignment and avoids trying every possible alignment.
-2. **Matrix initialization.** The top-left cell starts at `0` because both sequences are empty at that point. Along the first row and column, one sequence is still empty, so every character in the other sequence needs a gap. The scores go `0, -2, -4, ...` as the gap penalties add up.
-3. **Scoring.** Each remaining cell takes the highest of three scores. A diagonal move pairs two characters and adds `+1` for a match or `-1` for a mismatch. An up move puts a gap in the second sequence, and a left move puts a gap in the first. Each gap adds `-2`.
-4. **Traceback matrix.** I store the winning direction in a second matrix so I can recover the alignment that produced the score. If several directions tie, the code checks left first, then up, then diagonal.
-5. **Traceback.** Starting at the bottom-right cell, I follow the saved directions back to the top-left, adding characters or gaps along the way. This builds both aligned sequences backward, so I reverse them before returning them with the final score.
+The algorithm uses dynamic programming. Each cell in the score matrix holds the best score for aligning a prefix of each sequence. Reusing those scores lets me build up to the full alignment without trying every possible arrangement. The first row and column start at `0` and decrease by `2` per step because aligning a sequence with an empty one requires a gap for every base.
+
+For each remaining cell, I compare three possible moves and keep the highest score. A diagonal move aligns two bases and adds `+1` for a match or `-1` for a mismatch. An upward move adds a gap to the second sequence, and a leftward move adds a gap to the first. Each gap adds `-2` to the score.
+
+I record the direction that produced each score in a separate traceback matrix. Starting at the bottom-right cell, I follow those directions back to the top-left cell, collecting bases and gaps from the end of each sequence. I reverse the two strings to get the final alignment.
 
 ## Testing
 
-I used short synthetic sequences to check matches, mismatches, gaps in either sequence, and empty inputs. All seven synthetic cases produced the expected alignments and scores. A `-` marks a gap.
+I used seven synthetic cases to test matches, mismatches, gaps in either sequence, and empty inputs. Each case produced the expected alignment and score. A `-` represents a gap and `""` represents an empty sequence.
 
-- All matches (`AAAA` and `AAAA`) → `AAAA` and `AAAA`, score `4`.
-- All mismatches (`AAAA` and `TTTT`) → `AAAA` and `TTTT`, score `-4`.
-- Shorter second sequence (`AGCT` and `AG`) → `AGCT` and `AG--`, score `-2`.
-- Shorter first sequence (`AG` and `AGCT`) → `AG--` and `AGCT`, score `-2`.
-- Empty second sequence (`AGCT` and `""`) → `AGCT` and `----`, score `-8`.
-- Both sequences empty → both alignments empty, score `0`.
-- Mixed matches and mismatches (`AGCG` and `ACGG`) → `AGCG` and `ACGG`, score `0`.
+- `AAAA` / `AAAA` aligned without gaps (score `4`).
+- `AAAA` / `TTTT` aligned without gaps (score `-4`).
+- `AGCT` / `AG` aligned as `AGCT` / `AG--` (score `-2`).
+- `AG` / `AGCT` aligned as `AG--` / `AGCT` (score `-2`).
+- `AGCT` / `""` aligned as `AGCT` / `----` (score `-8`).
+- `""` / `""` produced an empty alignment (score `0`).
+- `AGCG` / `ACGG` aligned without gaps (score `0`).
 
 ## K13 codon 533
 
-As a control, I aligned the reference codon `GGT` against itself. It had three matches and scored `3`.
+As a control, I aligned the reference codon `GGT` with itself and got a score of `3`. I then compared `GGT` with `GGA`, the K13 codon 533 variant Schmedes et al. (2021) reported in a Kenyan sample. The alignment scored `1`, with two matches, one mismatch, and no gaps. Both codons encode glycine, so this is a synonymous substitution (`G533G`). [Appendix 1, Table 1](https://wwwnc.cdc.gov/eid/article/27/7/20-3230-app1.pdf)
 
-Schmedes et al. (2021) reported a `GGT` to `GGA` change at K13 codon 533 in a Kenyan sample. The script aligns `GGT` and `GGA` with two matches, one mismatch at the last base, and no gaps, for a score of `1` (`1 + 1 - 1`). Both codons encode glycine, so this is a synonymous substitution, also written `G533G`. [Appendix 1, Table 1](https://wwwnc.cdc.gov/eid/article/27/7/20-3230-app1.pdf)
-
-The alignment shows where the sequences differ. Determining whether a mutation causes drug resistance requires biological evidence beyond the alignment.
+The alignment identifies the nucleotide substitution. Determining whether a mutation causes drug resistance requires additional biological evidence.
 
 ## References
 
-- Needleman, S. B., and Wunsch, C. D. (1970). *A general method applicable to the search for similarities in the amino acid sequence of two proteins.* [DOI 10.1016/0022-2836(70)90057-4](<https://doi.org/10.1016/0022-2836(70)90057-4>)
-- Schmedes, S. E., et al. (2021). *Plasmodium falciparum kelch 13 mutations, 9 countries in Africa, 2014–2018.* Appendix 1, Table 1. [DOI 10.3201/eid2707.203230](https://doi.org/10.3201/eid2707.203230)
+- Needleman and Wunsch (1970). [DOI 10.1016/0022-2836(70)90057-4](<https://doi.org/10.1016/0022-2836(70)90057-4>)
+- Schmedes et al. (2021), Appendix 1, Table 1. [DOI 10.3201/eid2707.203230](https://doi.org/10.3201/eid2707.203230)
